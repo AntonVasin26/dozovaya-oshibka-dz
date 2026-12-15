@@ -3,3 +3,5 @@ koi-structure/
 .koi-sync-worktree/
 .koi-sync-bootstrap/
 /koi-research
+code/out/
+__pycache__/

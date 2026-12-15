@@ -79,8 +79,10 @@ def _scaled_direction(rng, subspace, sigma):
     return sigma * np.sqrt(N_TOTAL) * (subspace @ d)
 
 
-def generate(rng):
+def generate(rng, sigma_eta=None):
     """Одна реализация пластины: возвращает dCD, индексы кадров, дизайн и шум."""
+    if sigma_eta is None:
+        sigma_eta = NOISE_FRACTION * SIGMA_E
     fx, fy = np.meshgrid(np.arange(FIELDS_X), np.arange(FIELDS_Y), indexing="xy")
     sx, sy = np.meshgrid(np.linspace(-1, 1, SITES_X), np.linspace(-1, 1, SITES_Y), indexing="xy")
 
@@ -94,7 +96,6 @@ def generate(rng):
 
     q_t, q_e = _orthonormal_bases(radius, u, v)
 
-    sigma_eta = NOISE_FRACTION * SIGMA_E
     dT = _scaled_direction(rng, q_t, SIGMA_T)
     dE_sys = _scaled_direction(rng, q_e, SIGMA_E * np.sqrt(SYS_FRACTION))
     dE_rand = rng.normal(0, SIGMA_E * np.sqrt(1.0 - SYS_FRACTION), N_TOTAL)
@@ -145,15 +146,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--realizations", type=int, default=100)
     ap.add_argument("--seed-start", type=int, default=SEED_START)
+    ap.add_argument("--noise-fraction", type=float, default=NOISE_FRACTION,
+                    help="sigma_eta как доля от SIGMA_E; 0.2 — протокол, 0.4 — диагностика (таблица B)")
     ap.add_argument("--outdir", default=os.path.join(os.path.dirname(__file__), "out"))
     args = ap.parse_args()
+
+    global_sigma_eta = args.noise_fraction * SIGMA_E
 
     eps = {k: [] for k in TRUTH}
     correct_rank = []
     components = []
     for i in range(args.realizations):
         rng = np.random.default_rng(args.seed_start + i)
-        dCD, field_idx, radius, u, v, q_t, q_e, sigma_eta = generate(rng)
+        dCD, field_idx, radius, u, v, q_t, q_e, sigma_eta = generate(rng, global_sigma_eta)
         est = estimate(dCD, field_idx, q_t, q_e, sigma_eta)
         for k in TRUTH:
             eps[k].append(abs(est[k] - TRUTH[k]) / TRUTH[k])
@@ -174,7 +179,8 @@ def main():
         "config": {
             "fields": N_FIELDS, "sites_per_field": N_PER_FIELD, "n_total": N_TOTAL,
             "sigma_E": SIGMA_E, "sigma_T": SIGMA_T, "sigma_M": SIGMA_M,
-            "sigma_eta": NOISE_FRACTION * SIGMA_E, "sys_fraction_E": SYS_FRACTION,
+            "sigma_eta": global_sigma_eta, "sys_fraction_E": SYS_FRACTION,
+            "noise_fraction": args.noise_fraction,
             "realizations": args.realizations, "seed_start": args.seed_start,
         },
         "median_relative_error": med,

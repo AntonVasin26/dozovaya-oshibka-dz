@@ -1,1 +1,6 @@
 *.pdf
+.koi-sync-worktree/
+.koi-sync-bootstrap/
+/koi-research
+code/out/
+__pycache__/

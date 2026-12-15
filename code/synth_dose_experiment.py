@@ -184,6 +184,12 @@ def main():
     }
 
     os.makedirs(args.outdir, exist_ok=True)
+    with open(os.path.join(args.outdir, "synth_truth.json"), "w", encoding="utf-8") as f:
+        json.dump({
+            "truth_sigma2": TRUTH,
+            "config": summary["config"],
+            "seed_list": list(range(args.seed_start, args.seed_start + args.realizations)),
+        }, f, ensure_ascii=False, indent=1)
     with open(os.path.join(args.outdir, "variance_components.json"), "w", encoding="utf-8") as f:
         json.dump(components, f, ensure_ascii=False, indent=1)
     with open(os.path.join(args.outdir, "metric_summary.json"), "w", encoding="utf-8") as f:

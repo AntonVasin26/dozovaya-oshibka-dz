@@ -1,0 +1,36 @@
+{
+ "config": {
+  "fields": 121,
+  "sites_per_field": 25,
+  "n_total": 3025,
+  "sigma_E": 5.0,
+  "sigma_T": 3.0,
+  "sigma_M": 2.0,
+  "sigma_eta": 1.0,
+  "sys_fraction_E": 0.5,
+  "noise_fraction": 0.2,
+  "realizations": 100,
+  "seed_start": 0
+ },
+ "median_relative_error": {
+  "E": 0.012106869648778086,
+  "T": 0.0774889278210419,
+  "M": 0.09527535121475156
+ },
+ "iqr_relative_error": {
+  "E": [
+   0.006097072285573795,
+   0.020864574627615155
+  ],
+  "T": [
+   0.03381237291662388,
+   0.1358663704320178
+  ],
+  "M": [
+   0.054061940461131885,
+   0.17183066563928856
+  ]
+ },
+ "ranking_correct_fraction": 1.0,
+ "verdict": "supported"
+}
